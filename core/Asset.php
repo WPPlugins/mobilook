@@ -23,11 +23,12 @@ class Asset
      *
      * @param string $name The handle name for the stylesheet.
      * @param string $file The URL to the remote stylesheet file.
+     * @param string|false $version Resource version, defaulting to the WordPress version.
      * @return void
      */
-    public static function style_remote(string $name, string $file): void
+    public static function style_remote(string $name, string $file, $version = false): void
     {
-        wp_register_style($name, "{$file}");
+        wp_register_style($name, $file, [], $version);
         wp_enqueue_style($name);
     }
 

@@ -11,7 +11,8 @@ trait PluginHelperTrait
      * @return bool
      */
     protected function is_settings_page( string $plugin_slug ) : bool {
-        return isset( $_GET['page'] ) && $_GET['page'] === $plugin_slug;
+        $screen = get_current_screen();
+        return $screen && $screen->id === 'toplevel_page_' . $plugin_slug;
     }
 
     /**

@@ -19,7 +19,7 @@ msgstr ""
 #: mobilook.php:98
 #, php-format
 msgid ""
-"Hey %1$s, %2$s Click on Allow & Continue to start optimizing your responsive "
+"Hey %1$s, %2$s Click on Allow & Continue to start optimizing your responsive "
 "design on all devices (including foldable screen phones) with MOBILOOK! "
 "Don’t waste your time checking your phone to see if your website looks "
 "properly. MOBILOOK is a time-saver and features many very helpful tools, "

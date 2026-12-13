@@ -4,11 +4,11 @@ Tags: mobile, responsive, android, iphone for Mobilook
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.1.4
+Stable tag: 2.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Instant mobile view of website (pages, posts, products) for responsive web design on phone (+ dualscreen). This plugin also offers helpful tools on each page, such as LinkedIn Post Inspector, and Google Mobile-Friendly Test Tool.
+Preview posts and pages on different phone screens in WordPress. Rotate the preview to check your layout before publishing.
 
 == Description ==
 
@@ -91,6 +91,9 @@ Responsive web design is the practice of building websites that work properly on
 2. MOBILOOK - Settings Page
 
 == Changelog ==
+
+= 2.1.5 =
+* Draft previews now appear on the first save and refresh on autosave in the block editor. Fixed the French welcome message and improved settings validation and Plugin Check compatibility in Free.
 
 = 2.1.4 =
 * Updated Freemius SDK to the latest version

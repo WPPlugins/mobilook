@@ -4,10 +4,9 @@
 * Plugin Name: MOBILOOK — Mobile View & Mobile‑Friendly Test
 * Description: Instant mobile view of website (pages, posts, products) for responsive web design on phone (+ dualscreen). This plugin also offers helpful tools on each page, such as LinkedIn Post Inspector, and Google Mobile-Friendly Test Tool.
 * Author: Pagup
-* Version: 2.1.4
+* Version: 2.1.5
 * Requires at least: 5.0
 * Requires PHP: 7.4
-* Tested up to: 7.2
 * Author URI: https://pagup.com/
 * Text Domain: mobilook
 * Domain Path: /languages/
@@ -19,10 +18,21 @@ if ( !defined( 'ABSPATH' ) ) {
 }
 if ( !function_exists( 'mobilook_load_textdomain' ) ) {
     function mobilook_load_textdomain() {
-        load_plugin_textdomain( 'mobilook', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+        // Since 6.8 core registers the bundled Domain Path. Older installs may
+        // have no WordPress.org language pack for either bundled French locale.
+        if ( version_compare( $GLOBALS['wp_version'], '6.8', '>=' ) || is_textdomain_loaded( 'mobilook' ) ) {
+            return;
+        }
+        $locale = determine_locale();
+        if ( in_array( $locale, array( 'fr_CA', 'fr_FR' ), true ) ) {
+            $file = 'mobilook-' . $locale . '.mo';
+            if ( ! load_textdomain( 'mobilook', WP_LANG_DIR . '/plugins/' . $file ) ) {
+                load_textdomain( 'mobilook', __DIR__ . '/languages/' . $file );
+            }
+        }
     }
 }
-add_action( 'plugins_loaded', 'mobilook_load_textdomain' );
+add_action( 'init', 'mobilook_load_textdomain', 0 );
 
 if ( function_exists( 'mobilook_fs' ) ) {
     mobilook_fs()->set_basename( false, __FILE__ );
@@ -95,7 +105,8 @@ if ( function_exists( 'mobilook_fs' ) ) {
         ) {
             $break = "<br><br>";
             $more_plugins = '<p><a target="_blank" href="https://wordpress.org/plugins/meta-tags-for-seo/">Meta Tags for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/automatic-internal-links-for-seo/">Auto internal links for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/mobilook/">Bulk auto image Alt Text</a>, <a target="_blank" href="https://wordpress.org/plugins/bulk-image-title-attribute/">Bulk auto image Title Tag</a>, <a target="_blank" href="https://wordpress.org/plugins/mobilook/">Mobile view</a>, <a target="_blank" href="https://wordpress.org/plugins/better-robots-txt/">Wordpress Better-Robots.txt</a>, <a target="_blank" href="https://wordpress.org/plugins/wp-google-street-view/">Wp Google Street View</a>, <a target="_blank" href="https://wordpress.org/plugins/vidseo/">VidSeo</a>, ...</p>';
-            return sprintf( esc_html__( 'Hey %1$s, %2$s Click on Allow & Continue to start optimizing your responsive design on all devices (including foldable screen phones) with MOBILOOK! Don’t waste your time checking your phone to see if your website looks properly. MOBILOOK is a time-saver and features many very helpful tools, like LinkedIn Post Inspector, and Google Mobile-Friendly Test Tool.', 'mobilook' ), $user_first_name, $break ) . $more_plugins;
+            /* translators: 1: User's first name, 2: line breaks after the greeting. */
+            return sprintf( esc_html__( 'Hey %1$s, %2$s Click on Allow & Continue to start optimizing your responsive design on all devices (including foldable screen phones) with MOBILOOK! Don’t waste your time checking your phone to see if your website looks properly. MOBILOOK is a time-saver and features many very helpful tools, like LinkedIn Post Inspector, and Google Mobile-Friendly Test Tool.', 'mobilook' ), esc_html( $user_first_name ), $break ) . $more_plugins;
         }
 
         mobilook_fs()->add_filter(

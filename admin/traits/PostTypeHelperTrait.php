@@ -15,7 +15,7 @@ trait PostTypeHelperTrait
         if ( Option::check( 'post_types' ) ) {
             $post_types = maybe_unserialize( Option::get( 'post_types' ) );
         }
-        return $post_types;
+        return is_array( $post_types ) ? $post_types : [];
     }
 
     /**
@@ -26,14 +26,13 @@ trait PostTypeHelperTrait
      */
     public function post_types() : string {
         global $wpdb;
-        $allowed_post_types = ( Option::check( 'post_types' ) ? Option::get( 'post_types' ) : [] );
-        if ( in_array( 'product', $allowed_post_types ) ) {
-            unset($allowed_post_types[array_search( 'product', $allowed_post_types )]);
+        $quoted = [];
+        foreach ( $this->get_allowed_post_types() as $type ) {
+            if ( is_string( $type ) && $type !== 'product' && $type !== '' ) {
+                $quoted[] = $wpdb->prepare( '%s', $type );
+            }
         }
-        // Create a string of placeholders and prepare the whole list of post types
-        $placeholders = implode( ', ', array_fill( 0, count( $allowed_post_types ), '%s' ) );
-        $post_types = $wpdb->prepare( $placeholders, $allowed_post_types );
-        return $post_types;
+        return implode( ', ', $quoted );
     }
 
     /**
@@ -51,8 +50,7 @@ trait PostTypeHelperTrait
         }
         $types = [];
         foreach ( $post_types as $post_type ) {
-            $label = get_post_type_labels( $post_type );
-            $types[$label->name] = $post_type->name;
+            $types[$post_type->labels->name] = $post_type->name;
         }
         return $types;
     }

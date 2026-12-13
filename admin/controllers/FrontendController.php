@@ -3,6 +3,10 @@ namespace Pagup\Mobilook\Controllers;
 
 use Pagup\Mobilook\Core\Option;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class FrontendController
 {
     public function __construct() {
@@ -21,4 +25,4 @@ class FrontendController
     }
 }
 
-$FrontendController = new FrontendController;
+new FrontendController();

@@ -53,6 +53,7 @@ class MetaboxController
         $options['disable_devices'] = $this->unserialize($options, 'disable_devices');
 
         wp_localize_script('mobilook__metabox', 'mobilook_metabox_data', [
+            'post_id' => (string) $post->ID,
             'post_link' => get_permalink($post->ID),
             'post_status' => get_post_status($post->ID),
             'pro' => mobilook_fs()->can_use_premium_code() ? '1' : '0',

@@ -5,6 +5,10 @@ use Pagup\Mobilook\Controllers\AssetController;
 use Pagup\Mobilook\Controllers\MetaboxController;
 use Pagup\Mobilook\Controllers\SettingsController;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Settings
 {
     private $assetController;
@@ -53,4 +57,4 @@ class Settings
 
 }
 
-$settings = new Settings;
+new Settings();

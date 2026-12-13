@@ -19,26 +19,24 @@ class Request
         return "";
     }
 
-    /**
-     * Checks if a POST variable exists and is not empty.
-     *
-     * @param string $value The key to check in the POST array.
-     * @return bool True if the POST variable exists and is not empty, false otherwise.
-     */
+    /** Check for a nonempty field in an authorized MOBILOOK settings request. */
     public static function check(string $value): bool
     {
-        return isset($_POST[$value]) && !empty($_POST[$value]);
+        return check_ajax_referer('mobilook__nonce', 'nonce', false)
+            && current_user_can('manage_options')
+            && !empty($_POST[$value]);
     }
 
-    /**
-     * Sanitizes and retrieves a POST variable as text.
-     *
-     * @param string $value The key to retrieve from the POST array.
-     * @return string The sanitized text or an empty string if the POST variable does not exist or is empty.
-     */
+    /** Read a scalar field only from an authorized MOBILOOK settings request. */
     public static function text(string $value): string
     {
-        return static::check($value) ? sanitize_text_field($_POST[$value]) : '';
+        if (!check_ajax_referer('mobilook__nonce', 'nonce', false) || !current_user_can('manage_options')) {
+            return '';
+        }
+        if (empty($_POST[$value]) || !is_string($_POST[$value])) {
+            return '';
+        }
+        return sanitize_text_field(wp_unslash($_POST[$value]));
     }
 
     /**

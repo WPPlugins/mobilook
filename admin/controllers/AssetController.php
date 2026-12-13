@@ -124,13 +124,7 @@ class AssetController
 
     public function listen_block_editor(): void
     {
-        wp_enqueue_script(
-            'mobilook__listen',
-            plugins_url('assets/block_editor.js', __DIR__),
-            array('wp-edit-post'),
-            null,
-            true
-        );
+        Asset::script('mobilook__listen', 'admin/assets/block_editor.js', ['wp-data', 'wp-editor'], true);
     }
 
 }

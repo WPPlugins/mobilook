@@ -12,6 +12,14 @@ class SettingsController
 {
     use SanitizationTrait, PostTypeHelperTrait, PluginHelperTrait, NotificationHelperTrait;
 
+    private const FORM_FIELDS = [
+        'post_types' => 'list',
+        'disable_devices' => 'list',
+        'viewport' => 'string',
+        'disable_debugging' => 'string',
+        'remove_settings' => 'string',
+    ];
+
     /**
      * Adds the settings menu page.
      */
@@ -33,19 +41,25 @@ class SettingsController
     public function page(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Sorry, you are not allowed to access this page.', 'mobilook'));
+            wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'mobilook'));
         }
 
         if (!current_user_can('unfiltered_html')) {
-            wp_die(__('Sorry, you are not allowed to edit this page. Ask your administrator for assistance.', 'mobilook'));
+            wp_die(esc_html__('Sorry, you are not allowed to edit this page. Ask your administrator for assistance.', 'mobilook'));
         }
 
         if (MOBILOOK_PLUGIN_MODE !== 'production') {
-            echo $this->devNotification();
+            echo wp_kses($this->devNotification(), [
+                'div' => ['class' => true, 'role' => true, 'style' => true],
+                'span' => ['class' => true],
+                'i' => ['class' => true],
+                'svg' => ['style' => true, 'xmlns' => true, 'viewbox' => true],
+                'path' => ['d' => true, 'fill' => true],
+            ]);
         }
 
         $post_types = $this->cpts(['attachment']);
-        $options = Option::all();
+        $options = array_intersect_key(Option::all(), self::FORM_FIELDS);
 
         $options['post_types'] = $this->get_allowed_post_types();
         $options['disable_devices'] = $this->unserialize($options, 'disable_devices');
@@ -72,14 +86,32 @@ class SettingsController
      */
     public function save_options(): void
     {
-        if (!Plugin::verify_nonce('mobilook__nonce', 'nonce') || !Plugin::current_user_can_manage_options()) {
+        if (!check_ajax_referer('mobilook__nonce', 'nonce', false)) {
+            wp_send_json_error('Invalid nonce', 401);
+            return;
+        }
+        if (!Plugin::current_user_can_manage_options()) {
+            return;
+        }
+
+        if (!isset($_POST['options']) || !is_array($_POST['options'])) {
+            wp_send_json_error(__('Error Saving Options', 'mobilook'), 400);
+            return;
+        }
+        $input = map_deep(wp_unslash($_POST['options']), 'sanitize_text_field');
+        // Older forms post the entire option. Keep stored legacy values intact
+        // and never restore omitted form fields (an empty list is not sent).
+        $legacy = array_diff_key(Option::all(), self::FORM_FIELDS);
+        $input = array_diff_key($input, $legacy);
+        if (!$this->valid_options_shape($input)) {
+            wp_send_json_error(__('Error Saving Options', 'mobilook'), 400);
             return;
         }
 
         $safe = ["remove_settings", "allow"];
-        $options = $this->sanitize_options($_POST['options'], $safe);
+        $options = $this->sanitize_options($input, $safe);
 
-        $result = update_option('mobilook', $options);
+        $result = update_option('mobilook', $options + $legacy);
 
         if ($result) {
             wp_send_json_success([
@@ -94,16 +126,42 @@ class SettingsController
         }
     }
 
+    // The form omits empty lists. Reject malformed lists before serialization.
+    private function valid_options_shape(array $options): bool
+    {
+        foreach ($options as $key => $value) {
+            $type = self::FORM_FIELDS[$key] ?? null;
+            if ($type === 'list') {
+                if (!is_array($value) || array_values($value) !== $value || array_filter($value, 'is_string') !== $value) {
+                    return false;
+                }
+            } elseif ($type !== 'string' || !is_string($value)) {
+                return false;
+            }
+        }
+        return !empty($options);
+    }
+
     /**
      * Handles the onboarding process via AJAX.
      */
     public function onboarding(): void
     {
-        if (!Plugin::verify_nonce('mobilook__nonce', 'nonce') || !Plugin::current_user_can_manage_options()) {
+        if (!check_ajax_referer('mobilook__nonce', 'nonce', false)) {
+            wp_send_json_error('Invalid nonce', 401);
+            return;
+        }
+        if (!Plugin::current_user_can_manage_options()) {
             return;
         }
 
-        $closed = isset($_POST['closed']) ? filter_var($_POST['closed'], FILTER_VALIDATE_BOOLEAN) : false;
+        $closed = isset($_POST['closed'])
+            ? filter_var(wp_unslash($_POST['closed']), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            : null;
+        if ($closed === null) {
+            wp_send_json_error(__('Error Saving Tour closed value', 'mobilook'), 400);
+            return;
+        }
         $result = update_option('mobilook_tour', $closed);
 
         if ($result) {

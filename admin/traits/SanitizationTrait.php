@@ -19,7 +19,7 @@ trait SanitizationTrait
             if ($key === 'post_types' || $key === 'disable_devices') {
                 $options[$key] = maybe_serialize(Request::array($value));
             } else {
-                if (in_array($value, $safe)) {
+                if (in_array($value, $safe, true)) {
                     $options[$key] = sanitize_text_field($value);
                 } else {
                     $options[$key] = "";
