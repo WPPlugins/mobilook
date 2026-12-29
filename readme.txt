@@ -4,7 +4,7 @@ Tags: mobile, responsive, android, iphone for Mobilook
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.1.5
+Stable tag: 2.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,9 @@ Responsive web design is the practice of building websites that work properly on
 2. MOBILOOK - Settings Page
 
 == Changelog ==
+
+= 2.1.6 =
+* Improve the settings layout on small screens, keep device preview controls accessible and update the admin interface libraries.
 
 = 2.1.5 =
 * Draft previews now appear on the first save and refresh on autosave in the block editor. Fixed the French welcome message and improved settings validation and Plugin Check compatibility in Free.
